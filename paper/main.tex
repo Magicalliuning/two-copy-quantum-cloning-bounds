@@ -1,0 +1,1002 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks,
+  pdfauthor={Liuning Peng},
+  pdftitle={A unit coefficient for single Bell failures and an obstruction to endpoint-dropping single-gate bounds in two-copy quantum cloning}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\De}{\mathcal{D}_{\rm end}}
+\newcommand{\va}{\mathbf{a}}
+\newcommand{\vb}{\mathbf{b}}
+\newcommand{\vt}{\mathbf{t}}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\title{A unit coefficient for single Bell failures and a certified\\
+obstruction to endpoint-dropping bounds in two-copy quantum cloning}
+\author{Liuning Peng\\[-1pt]
+  \small\href{https://orcid.org/0009-0004-2819-1782}{ORCID 0009-0004-2819-1782}}
+\date{December 2026 (v2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For two-copy parallel repetition of the quantum cloning game in Bell
+dimension $d\ge 2$, let $m$ denote the mass of exactly one failed
+standard Bell test on the two accepted mixed columns, normalized by
+the mass of all four columns, and let $w_d=(d^2+s)/(4d^2)$ be the
+zero-failure threshold ($w_2=\tau/16\approx 0.5748151562$). This paper
+establishes two complementary results.
+
+First (Theorem~\ref{main}), we prove $W-w_d\le c_d m$ with
+$c_d=(80d+206)/(183d)\le 1$ for arbitrary finite-dimensional complex
+strategies and arbitrary accepted columns. In the normalization of
+Abdul-Hadi's Theorem~1.1, this lowers the uniform single-failure
+coefficient from $7/4$ to~$1$ by weighting pairs of eigenvalues of a
+compressed matrix and averaging a common spectral threshold over both
+indices while keeping the signed change in pass probability. Nine
+supporting real-scalar lemmas are replayed in Lean~4.33.1 with no
+\texttt{sorry} or custom axioms, and the auxiliary rational polynomial
+checks are verified in exact integer arithmetic.
+
+Second (Theorem~\ref{thm:ce}), we present an explicit zero-floating-point
+exact rational witness in the symmetric real single-gate model ($d=2$,
+residual dimension $d_{\mathrm{res}}=4$, $d_{\mathrm{priv}}=2$,
+$S=S_0(I_4\otimes\operatorname{diag}(-1,1))$,
+$A\in O(8)$, $X\in\mathrm{Sym}(4)$), constructed via Cayley transform
+with integer denominators $500$ and $1000$. It satisfies
+$r+4g_{\mathrm{lo}}v = 5.201449053851\ldots > 5.197043 > s_2$, where
+$g_{\mathrm{lo}}=4/(5.197043-1)<\gamma(s_2)$, giving the rigorous
+lower bound $c_2^{(\mathrm{single\text{-}gate,\ no\ }\De)}>161/100000$
+and thereby refuting the entire class of proof strategies that discard
+the endpoint remainder $\De$ and attempt to prove $r+4\gamma v\le s_2$
+on single-gate models. Retaining $\De$, the exact $256\times 256$
+eight-qubit game operator for this witness has top eigenvalue
+$W\approx 0.574010754192<w_2$, illustrating the stabilizing role of
+the endpoint mismatch term. Neither theorem determines the exact
+unrestricted value $\omega_2$ of the two-copy cloning game, which
+remains open inside $[\tau/16,\,0.5748897384]$.
+\end{abstract}
+
+\section{The comparison, updated 2026 baseline, and blueprint}
+
+Consider two parallel instances of the cloning game of Colisson Palais,
+Escol\`a-Farr\`as and Speelman~\cite{game}. The initial joint state of
+two $d$-dimensional referee registers and the players' systems is
+arbitrary, with $d\ge 2$ an integer. The referee draws a uniform
+two-bit string independently of this state and sends the same string
+to both players. Each returns two $d$-dimensional registers by a local
+channel that may couple the outputs and depend on the whole string.
+There is no communication. At position $j$ the referee projects the
+corresponding register and the output of Alice for bit zero or Bob for
+bit one onto $\phi=d^{-1/2}\sum_{i=0}^{d-1}|i,i\rangle$. Winning
+requires both passes.
+
+All spaces are complex and finite dimensional, with no uniform bound
+on private dimensions. Stacking Kraus operators gives an isometry for
+each response. For each player, pad the environments to a common size,
+embed the input in the enlarged space once, and extend the isometries
+on this embedding to unitaries. Fix any such realization. Write
+$(a,p,q,b)=(00,01,10,11)$. Absorb Alice's unitary at $a$ and Bob's at
+$b$ into the state, composing all their responses with the respective
+inverses. Let $P_f$ be the actual acceptance projection pulled back
+through the responses in these coordinates.
+
+Take arbitrary $h_f\in\ran P_f$. For $f=p,q$, let $G_{f1},G_{f2}$ be
+the two commuting Bell projections for the players selected by $f$,
+applied directly in the endpoint coordinates, before the mixed
+responses. Define
+\[
+  g_f=G_{f1}G_{f2}h_f,\qquad
+  \ell_f=\big[G_{f1}(I-G_{f2})+(I-G_{f1})G_{f2}\big]h_f.
+\]
+The summands of $\ell_f$ are orthogonal. Set
+\begin{equation}\label{columns}
+  N=\sum_f\norm{h_f}^2>0,\qquad
+  W=\frac{\norm{\sum_f h_f}^2}{4N},\qquad
+  m=\frac{\norm{\ell_p}^2+\norm{\ell_q}^2}{N}.
+\end{equation}
+Thus $m$ concerns a second test of accepted columns. Double failures
+contribute zero. Define $s>d$ by
+\begin{equation}\label{root}
+  s=1+(d-1)k+4\gamma,\quad k=\frac{d}{s},\quad h=1-k,\quad
+  \gamma=\frac{d^2}{s-1},\quad w_d=\frac{d^2+s}{4d^2}.
+\end{equation}
+The right side for $s$ decreases strictly and exceeds $2d+1$ at
+$s=2d+1$. At $s=13d/5$, its ratio to $d$ is
+$x+5(1-x)/13+4/(13/5-x)$, increasing for $0<x=1/d\le 1/2$ and below
+$13/5$ there. Hence the root is unique and
+\begin{equation}\label{range}
+  2d+1<s<13d/5,\qquad \gamma<d/2,\qquad 1/2<h<8/13,\qquad k/h>5/8.
+\end{equation}
+
+\begin{theorem}[Unit single-failure coefficient]\label{main}
+For every such realization and every tuple in \eqref{columns},
+\[
+  \boxed{\displaystyle W-w_d\le c_d m,\qquad
+         c_d=\frac{80d+206}{183d}\le 1.}
+\]
+In particular $W-w_2\le m$, where $w_2=(4+s_2)/16=\tau/16=
+0.5748151562\ldots$, $s_2$ is the unique root of
+$s^3-2s^2-17s+2=0$ above~$5$ ($s_2\approx 5.197042499290087$), and
+$\tau=s_2+4$ satisfies $t^3-14t^2+47t-26=0$ in $(9,10)$.
+\end{theorem}
+
+The definitions of $d,m,W,w_d$ and the quantifiers on the columns
+agree with Abdul-Hadi~\cite[Theorem~1.1, source lines 43--113]{AH}.
+His bound is $7m/4$, and the permutation construction in
+\cite[Section~5]{AH} attains $w_d$ at $m=0$. Section~\ref{compare}
+below compares the unrounded coefficients of the earlier proof. We use
+the endpoint and transfer identities of~\cite{power} and the symmetric
+reduction and reflection calculation of~\cite{AH}, deriving every
+identity needed here without invoking any preceding bound on~$W$.
+Theorem~\ref{main} incorporates the v1 manuscript~\cite{v1gist}
+(cited and checked in \cite{AHprior}); Section~\ref{sec:ce} adds a
+new exact rational obstruction to strengthening the endpoint-dropping
+single-gate reduction.
+
+For fixed gates let $D$ add the columns on $\bigoplus_f\ran P_f$. Then
+$DD^*=\sum_f P_f$, so the maximum of $W$ is the best score for these
+gates on the full space. For a given unit input $\psi$, putting
+$h_f=P_f\psi$ gives $\ip{\psi}{\sum_f h_f}=N$, so the score
+$N/4\le W$ if $N>0$ and vanishes otherwise. A mixed input can be
+purified with an untouched private register. No maximizer over
+dimensions is needed.
+
+\paragraph{2026 unconditional baseline for the qubit game ($d=2$).}
+Table~\ref{tab:baseline} records the published and public-certificate
+bounds on the unrestricted value $\omega_2$ as of December~2026 (see
+Figure~\ref{fig:blueprint} for the architecture of this paper). The
+unconditional gap has narrowed from $2.55\times 10^{-2}$ to under
+$7.46\times 10^{-5}$, while $\omega_2$ itself remains open.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source / date & Lower bound (achievable) & Upper bound & Gap \\
+\midrule
+Naig--Fenner (Aug.\ 2026)~\cite{NF2026} & $(5+\sqrt{17})/16\approx 0.5701941$ & $(11+\sqrt{65})/32\approx 0.5956956$ & $2.55\times 10^{-2}$ \\
+173-word cert.\ (prior)~\cite{AHexp} & $\tau/16\approx 0.5748151562$ & $0.5749500014697401$ & $1.35\times 10^{-4}$ \\
+\texttt{extended/} (Dec.\ 19, 2026)~\cite{AHexp} & $\tau/16$ & $<0.574891572$ & $<7.64\times 10^{-5}$ \\
+\texttt{expanded/} (Dec.\ 21, 2026)~\cite{AHexp} & $\tau/16\approx 0.57481515620563$ & $718612173/1250000000=0.5748897384$ & $<7.45822\times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\caption{Status of the unrestricted two-copy qubit cloning game value
+$\omega_2$. The repository bounds from~\cite{AHexp} (including the
+earlier $173$-word certificate and the shifted Gram squares in
+\texttt{extended/} and \texttt{expanded/}, $640{,}017$ rows /
+$278{,}392$ pivots) are cited as reported in our prior-art audit; we
+did not re-execute those certificates here.}
+\label{tab:baseline}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=5.5mm and 7mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              minimum width=3.2cm, inner sep=4pt, fill=white},
+  pbox/.style={box, draw=black!80, thick},
+  nbox/.style={box, draw=black!75, dashed},
+  arr/.style={-{Stealth[length=2mm]}, semithick}
+]
+  % Left: Theorem 1
+  \node[pbox] (end) {Endpoint squares \eqref{endpoint}\\$2d^2N(W-w_d)+\De=n(r+4\gamma v-s)$};
+  \node[pbox, below=of end] (real) {Realification \& 4-label XOR\\single orthogonal $A$, sym.\ $X$};
+  \node[pbox, below=of real] (loc) {Arbitrary cut $\theta$ + weight $g_{ij}$\\Lemma~\ref{local} + polar comparison};
+  \node[pbox, below=of loc] (avg) {Average $\rho(x)=3x^2-2x^3$\\Lemma~\ref{triangle} (14 bary.\ triangles)};
+  \node[pbox, below=of avg] (t1) {\textbf{Theorem~\ref{main}:} $W-w_d\le c_d m$\\$c_2=1$, Lean~4 (9 scalar lemmas)};
+
+  % Right: Theorem 2
+  \node[nbox, right=14mm of end] (drop) {Discard $\De\ge 0$\\seek $r+4\gamma v\le s_2$ directly};
+  \node[nbox, below=of drop] (cay) {Cayley witness $(G/500,X/1000)$\\$d=2,d_{\mathrm{res}}=4,d_{\mathrm{priv}}=2,n_{\mathrm{neg}}=1$};
+  \node[nbox, below=of cay] (rat) {\textbf{Theorem~\ref{thm:ce} (exact $\Q$):}\\$r+4g_{\mathrm{lo}}v-s_{\mathrm{hi}}>44/10000$\\$c_2^{(\mathrm{no\ }\De)}>161/100000$};
+  \node[pbox, below=of rat] (full) {Restore $\De$ on $256\times 256$ game\\$W\approx 0.574010754192<w_2$\\(endpoint gap $0.054877$ dominates)};
+
+  \draw[arr] (end) -- (real);
+  \draw[arr] (real) -- (loc);
+  \draw[arr] (loc) -- (avg);
+  \draw[arr] (avg) -- (t1);
+  \draw[arr] (end.east) -- (drop.west);
+  \draw[arr] (drop) -- (cay);
+  \draw[arr] (cay) -- (rat);
+  \draw[arr] (rat) -- (full);
+
+  \begin{scope}[on background layer]
+    \node[draw=black!25, rounded corners=4pt, fit=(end)(t1),
+          inner sep=5pt, label={[font=\scriptsize]above:Positive route (Theorem~\ref{main})}] {};
+    \node[draw=black!25, dashed, rounded corners=4pt, fit=(drop)(full),
+          inner sep=5pt, label={[font=\scriptsize]above:Negative route (Theorem~\ref{thm:ce})}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Architecture of the v2 paper: Theorem~\ref{main} sharpens the
+single-failure coefficient to $1$, while Theorem~\ref{thm:ce} proves
+that discarding $\De$ fails even inside the $8$-dimensional real
+single-gate model.}
+\label{fig:blueprint}
+\end{figure}
+
+\section{Reduction with the masses fixed}
+
+\subsection{Endpoint squares}
+Let $E_a,E_b$ insert the two standard Bell pairs at the endpoints.
+Order the untested registers by position, followed by both private
+registers. Contracting at each position gives $E_a^*E_b=d^{-2}I$. Put
+$2n=\norm{h_p}^2+\norm{h_q}^2$. If $n=0$, the endpoint overlap gives
+$W\le(1+d^{-2})/4<w_d$. Henceforth $n>0$. Write
+\begin{equation}\label{normal}
+  m_0=\frac{mN}{2n},\qquad
+  v=\frac{\sum_{f=p,q}(2\norm{g_f}^2+\norm{\ell_f}^2)}{4n},\qquad
+  r=\frac{d^2}{n}\operatorname{Re}\ip{h_p}{h_q}.
+\end{equation}
+For $i=a,b$ and $f=p,q$, let $h_i=E_i y_i$, $F_{if}=dE_i^*h_f$,
+$F_i=F_{ip}+F_{iq}$. Then $\norm{F_{if}}^2$ is the standard pass mass
+at the position assigned to player~$i$ (Alice for~$a$, Bob for~$b$).
+Indeed, project first at this position. The other actual test acts on
+the other player and the other referee register, so it still passes.
+On that test's range the remaining opposite Bell contraction times $d$
+is an isometry. With inverse response columns $B_j$, it takes free
+components $(z_j)_j$ indexed by the opposite output to
+$\sum_j B_j z_j$, and $B_i^*B_j=\delta_{ij}I$. Consequently
+$\sum_{i,f}\norm{F_{if}}^2=4nv$.
+
+Let $y=(y_a,y_b)$, $F=(F_a,F_b)$ and
+$L_0=\left(\begin{smallmatrix}s&-1\\-1&s\end{smallmatrix}\right)$
+acting on the two rows. Expansion of $2d^2N(W-w_d)$ gives
+$n(r-s)+d\operatorname{Re}\ip{y}{F}-\ip{y}{L_0y}/2$. Completing the
+square and using the eigenvalues $s-1,s+1$ on the sum and difference
+of the rows yields
+\begin{equation}\label{endpoint}
+  2d^2N(W-w_d)+\De=n(r+4\gamma v-s),
+\end{equation}
+where, as in \cite[eq.~(14)]{power},
+\[
+  \De=\tfrac12\norm{L_0^{1/2}(y-dL_0^{-1}F)}^2
+  +\frac{\gamma}{2(s+1)}\norm{F_a-F_b}^2
+  +\tfrac{\gamma}{2}\sum_{i=a,b}\norm{F_{ip}-F_{iq}}^2.
+\]
+In particular, a coefficient on $d^2m_0$ in the mixed estimate becomes
+one quarter as large on $m$ in the column estimate.
+
+\subsection{One real matrix for both questions}\label{subsec:real}
+
+We detail the reduction in \cite[Section~2]{AH} because losing a
+transpose or a factor of two would change the comparison. Put the
+tested output first in each inverse response. At referee indices
+$i,j$, the mixed columns have coefficient matrices $P_{ij}'/d$ and
+$Q_{ij}'/d$, where
+\[
+  P_{ij}'=U_iX_pB_j^{\T},\qquad Q_{ij}'=C_jX_qD_i^{\T}.
+\]
+Here $X_f$ encodes the free vector, of norm $\norm{h_f}$, with Alice
+indexing rows. Concatenating each family of inverse response columns
+gives a unitary. Pad unequal private dimensions by zeros and extend
+the gates on the orthogonal complements.
+
+Realify a matrix $M=G+\mathrm{i}H$ by
+$\mathfrak{R}(M)=\left(\begin{smallmatrix}G&-H\\ H&G\end{smallmatrix}\right)$,
+with the additional index placed in the private register. Use this map
+on $U,C,X_p,X_q$ and on $\overline{B},\overline{D}$. Indeed
+$\mathfrak{R}(\overline{B})^{\T}=\mathfrak{R}(B^{\T})$. The real inner
+product becomes twice the real part of the complex one, also after
+each standard outcome since the tests are real and leave the added
+indices untouched. We use the same symbols for the resulting matrices.
+Matrix norms below are Frobenius unless marked otherwise.
+
+Add four private labels, with addition $\oplus$ by bitwise exclusive
+or. Let $S_0$ swap the physical sites, $J$ shift the private label by
+$2$, and $S=S_0(I_{d^2}\otimes J)$. Define
+\[
+  A_i=\operatorname{diag}(U_i,D_i,S_0C_i,S_0B_i),\qquad
+  A=[A_0\ \cdots\ A_{d-1}].
+\]
+Thus $A$ is orthogonal. The symmetric matrix $\widetilde{X}$ has blocks
+$X_p,X_q^{\T},X_q,X_p^{\T}$, respectively, in positions $(l,l\oplus 3)$
+for $l=0,1,2,3$, and zero elsewhere. The nonzero block positions of
+$A_i\widetilde{X}A_j^{\T}S$ and their entries are
+\[
+\begin{array}{c|cccc}
+  \text{position}& (0,1)&(1,0)&(2,3)&(3,2)\\ \hline
+  \text{entry}&P_{ij}'&(Q_{ij}')^{\T}&S_0Q_{ji}'S_0&S_0(P_{ji}')^{\T}S_0
+\end{array}\,.
+\]
+Pair this matrix with its transpose. The blocks give the original pair
+and its images under exchanging players, exchanging positions
+(including the referee indices), or both. The labels stay orthogonal
+under standard tests. Since
+$\norm{\widetilde{X}}^2=2(\norm{X_p}^2+\norm{X_q}^2)=8n$ after
+realification, taking $X=\widetilde{X}/\sqrt{8n}$ gives unit mixed
+columns with matrices $H_{ij}/d,H_{ij}^{\T}/d$,
+$H_{ij}=A_i X A_j^{\T} S$, preserving $r,v,m_0$.
+
+Write the local space as $\R^d\otimes\mathcal{H}$, with
+$\mathcal{H}=\R^d\otimes\mathcal{K}$ for the remaining qudit and the
+enlarged private space. Set
+\[
+  K=d^{-1}\tr_1 A,\quad E=K^{\T}K,\quad R=A^{\T}SA,\quad
+  M_G=I_d\otimes G,\quad B=R M_X.
+\]
+Here $\tr_1$ sums the diagonal blocks in the first index, so $K$ is a
+contraction. Write $\Gamma$ and $\J$ for transposition of the first
+and the residual indices, respectively. Both are self-adjoint
+Frobenius isometries. We have
+\begin{equation}\label{three}
+  v=\norm{KX}^2,\qquad m_0=2(v-\norm{KXK^{\T}}^2),\qquad
+  r=\ip{B}{\J B}.
+\end{equation}
+Indeed contraction against $\phi$ after the local insertion
+$d^{-1/2}\sum_i|i\rangle A_i$ gives~$K$. On the opposite side the swap
+moves the tested site and $J$ is orthogonal, so the two effects are
+$E$ on the respective free factors. Symmetry of $X$ equates their
+marginals, and the double pass has mass $\norm{KXK^{\T}}^2$. Finally
+$R$ is symmetric orthogonal, $\J B=M_X\Gamma R$, and, with first-index
+blocks $R_{ji}=A_j^{\T}SA_i$,
+\[
+  r=\sum_{i,j}\tr(H_{ij}^2)
+   =\sum_{i,j}\tr(XR_{ji}XR_{ji})=\ip{B}{M_X\Gamma R}.
+\]
+
+\section{Localization at an arbitrary cut}
+
+Fix $0<\theta<1$, put $P=\mathbf{1}_{[\theta,1]}(E)$, $\Pi=M_P$, and
+denote the residual subspaces of $P,I-P$ by $+,-$. Use their natural
+inclusions when multiplying matrices. Define
+\[
+  Y=PXP,\quad Z=(I-P)XP,\quad v'=\norm{PX}^2,\quad
+  C=B_{++}=\Pi B\Pi,\quad L=\norm{C-\J C}^2.
+\]
+The following identity from \cite[lines 275--300]{AH} works at every
+cut. With
+\[
+  \mathcal{S}=k^{-1}\norm{k B_{-+}-(\J B)_{-+}}^2
+  +(k^{-1}-1)\norm{B_{--}}^2+\tfrac12\norm{B_{--}-\J B_{--}}^2
+\]
+we have
+\begin{equation}\label{transfer}
+  r+\mathcal{S}=dkv'+s(1-v')+h\ip{C}{\J C}-\tfrac{k}{2}L.
+\end{equation}
+To check it, $\J$ exchanges the two off-diagonal blocks. Adding the
+first square to their pairing leaves
+$k\norm{B_{-+}}^2+k^{-1}\norm{B_{+-}}^2$. The low block contributes
+$k^{-1}\norm{B_{--}}^2$. The high block contributes
+$k\norm{C}^2+h\ip{C}{\J C}-kL/2$. The two input column masses are
+$dv'$ and $d(1-v')$ by orthogonality of $R$, and $d/k=s$.
+
+On the high space put $R_0=\Pi R\Pi$, $F=\Pi R M_Z$,
+$z=\sqrt{d}\,\norm{Z}$. Thus $C=R_0M_Y+F$ and $\norm{F}\le z$.
+Diagonalize $Y$ on this space with signed eigenvalues $x_i$. All terms
+on an empty high space are zero. The basis may change with $\theta$,
+and $E$ need not commute with~$Y$.
+
+For $\alpha=|x_i|,\ \beta=|x_j|$ both positive define
+\begin{equation}\label{weight}
+  g_{ij}=\left(\frac{2(\alpha\beta)^{1/4}}
+  {\sqrt{\alpha}+\sqrt{\beta}}\right)^8,\qquad
+  \sigma_{ij}=\frac{2\alpha\beta}{\alpha^2+\beta^2}.
+\end{equation}
+Set $g_{ij}=1$ for two zeros, and $g_{ij}=\sigma_{ij}=0$ for one
+zero. This replaces the weight $4\alpha\beta/(\alpha+\beta)^2$ of
+\cite[lines 302--325]{AH}. The functions
+$\sqrt{2}\,\alpha^{1/4}\exp(-\sqrt{\alpha}\,t)$ in $L^2(0,\infty)$
+have norm one. Their eighth tensor powers have Gram matrix $g$, with
+one extra orthogonal unit vector shared by all zeros. Taking an
+orthonormal basis of their finite span gives
+$g_{ij}=\sum_l c_{li}c_{lj}$. Write
+\[
+  D_l=\operatorname{diag}(c_{li})_i,\qquad
+  C_l=C M_{D_l},\qquad Y_l=YD_l,\qquad Z_l=ZD_l.
+\]
+Then $\sum_l D_l^2=I$, and each $Y_l$ is symmetric. Indexing
+$d$-by-$d$ blocks now by residual coordinates gives
+$(\J C)_{ij}=C_{ji}$. Thus summing the localized pairings multiplies
+$\ip{C_{ij}}{C_{ji}}$ by $g_{ij}$.
+
+\begin{lemma}\label{local}
+The weights in \eqref{weight} satisfy
+\begin{equation}\label{loc}
+  \ip{C}{\J C}-\tfrac{5}{16}L
+  \le\sum_l\ip{C_l}{\J C_l}+5z^2,\qquad
+  g_{ij}\le\tfrac{29}{20}\sigma_{ij}\quad(\alpha^2+\beta^2>0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $g=g_{ij},\ \sigma=\sigma_{ij},\ \eta=1-g,\ \kappa=5/8$. For
+$\alpha^2+\beta^2>0$ we first verify the scalar inequalities~\eqref{det}:
+\begin{equation}\label{det}
+  \eta(\eta+2\kappa)\le 5[\kappa-(\eta+\kappa)\sigma],
+  \qquad 20g\le 29\sigma.
+\end{equation}
+One zero is immediate. For positive $\alpha,\beta$, set
+$q_0=\sinh^2(\log(\alpha/\beta)/4)$, $V=(1+q_0)^4$,
+$D=1+8q_0+8q_0^2$. Then $g=1/V,\ \sigma=1/D$. Multiplying the first
+right side minus the left by $8DV^2$ gives
+$(7D-65)V^2+(26D+40)V-8D$, with ascending coefficients
+\[
+  (0,0,252,1112,2790,4848,5640,4240,1958,504,56).
+\]
+For $t=10q_0-3\ge -3$,
+\[
+\begin{aligned}
+  10^4(29V-20D)&=4269-1148t+13406t^2+1508t^3+29t^4\\
+  &\ge 4269-1148t+8882t^2>0.
+\end{aligned}
+\]
+
+Group the off-diagonal blocks by unordered pairs $i,j$. In the space
+of real $d$-by-$d$ matrices take an orthonormal eigenbasis for
+transpose. Along a basis element of sign $\varepsilon=\pm 1$, symmetry
+of $R_0$ puts the two components of $R_0 M_Y$ on the line spanned by
+$(x_j,\varepsilon x_i)$. Let $J_2$ interchange the two coordinates.
+The contribution of $C$ to the left side of \eqref{loc} minus the
+localized sum is the quadratic form of $Q=(\eta+\kappa)J_2-\kappa I$,
+since $\norm{w-J_2w}^2=2(\norm{w}^2-\ip{w}{J_2w})$. Diagonal blocks
+contribute zero. If $\eta=0$, including the double zero case,
+$Q\preceq 0$. Otherwise a unit vector $e$ on the indicated line has
+$\ip{e}{J_2e}\le\sigma$, hence
+$0<-\det Q=\eta(\eta+2\kappa)\le 5(-\ip{e}{Qe})$. Maximizing the
+quadratic over the coordinate along $e$ leaves the other coordinate
+squared times $(-\det Q)/(-\ip{e}{Qe})\le 5$, by completing the
+square. Only $F$ contributes to this other coordinate. Summing costs
+at most $5\norm{F}^2\le 5z^2$.
+\end{proof}
+
+\section{The polar comparison}
+
+On the high space choose the polar isometry $V_0$ of $K$, so
+$KP=V_0\sqrt{E}\,P$. It exists there since $\theta>0$. Write
+\[
+\begin{gathered}
+  A_+=A|_{\ran\Pi},\quad A_*=M_{V_0},\quad
+  \Delta=A_+-A_*,\quad u=\norm{\Delta M_Y},\\
+  R_*=A_*^{\T}SA_*,\qquad C_l^\circ=R_*M_{Y_l}.
+\end{gathered}
+\]
+The identity $\tr_1(A_*^{\T}A_+)=d V_0^{\T}K|_+=d\sqrt{E}|_+$ gives,
+on expanding the norm,
+\begin{equation}\label{polar}
+  u^2=2d\,\tr\big(Y^2(I-\sqrt{E})\big).
+\end{equation}
+
+\subsection{The quadratic term}
+Put $D=R_0-R_*=H+H^{\T}$, with $H=(A_++A_*)^{\T}S\Delta/2$. Then
+$\norm{H M_Y}\le u$. For $x_ix_j\ne 0$, weighted Cauchy--Schwarz gives
+\[
+  \norm{D_{ij}}^2\le(x_i^{-2}+x_j^{-2})
+  (x_j^2\norm{H_{ij}}^2+x_i^2\norm{H_{ji}}^2).
+\]
+By \eqref{loc}, $g_{ij}(x_i^2+x_j^2)/|x_ix_j|\le 29/10$, so
+\[
+  \sum_{ij}g_{ij}|x_ix_j|\norm{D_{ij}}^2\le\tfrac{29}{5}u^2,
+  \qquad
+  \sum_{ij}g_{ij}^2x_i^2\norm{D_{ij}}^2\le(29/10)^2u^2.
+\]
+For the second estimate use $D_{ji}=D_{ij}^{\T}$ to replace $x_i^2$ by
+$(x_i^2+x_j^2)/2$ in the sum. Terms with a zero eigenvalue vanish in
+both sums. In the pairing of $C_l-C_l^\circ=(D M_Y+F)M_{D_l}$ with its
+residual transpose, the first sum bounds the pure $D$ term after
+summing in $l$, the two cross terms sum to at most
+$2\cdot\frac{29}{10}u\norm{F}\le\frac{29}{5}uz$, and the pure $F$ term
+costs at most $\norm{F}^2$. Thus
+\begin{equation}\label{quad}
+  \sum_l\ip{C_l-C_l^\circ}{\J(C_l-C_l^\circ)}
+  \le\tfrac{29}{5}(u^2+uz)+z^2.
+\end{equation}
+
+\subsection{The linear term}
+We give the reflection argument of \cite[lines 412--457]{AH} for the
+present cut. The contraction
+$T=(I_d\otimes V_0^{\T})(|\phi\rangle\otimes I_{\mathcal{K}})$
+satisfies $\Gamma R_*=dTJT^{\T}$ and $d\ip{M_G T}{M_H T}=\ip{G}{H}$.
+Indeed the partial transpose of the swap on the two qudits is
+$d|\phi\rangle\langle\phi|$, and for maps $G,H$ from the high space to
+a common target, the second left side equals $\tr(V_0G^{\T}HV_0^{\T})$.
+
+On maps from $\mathcal{K}$ to the physical space put
+$\mathcal{D}(U)=(U-SUJ)/\sqrt{2}$. Since $U\mapsto SUJ$ is an
+orthogonal involution,
+$\ip{\mathcal{D}(U)}{\mathcal{D}(V)}=\ip{U}{V}-\ip{U}{SVJ}$. Use the
+direct sum norm for the lists
+\[
+  \va_l=\sqrt{d}\,\mathcal{D}(A M_{Y_l}T),\quad
+  \vb_l=\sqrt{d}\,\mathcal{D}(A_* M_{Y_l}T),\quad
+  \vt_l=\sqrt{d}\,\mathcal{D}(A M_{Z_l}T).
+\]
+Then $\norm{\vb-\va}\le\sqrt{2d}\,u$ by $\norm{T}_{\mathrm{op}}\le 1$
+and $\sum_l D_l^2=I$, and the rectangular identity gives
+$\norm{\vt}\le\sqrt{2/d}\,z$. Since $\J C_l^\circ=M_{Y_l}\Gamma R_*$,
+we obtain
+\begin{align*}
+  \ip{C_l}{\J C_l^\circ}
+  &=d\ip{A M_{Y_l+Z_l}T}{S A M_{Y_l}TJ}
+   =\norm{Y_l}^2-\norm{\va_l}^2-\ip{\vt_l}{\va_l},\\
+  \ip{C_l^\circ}{\J C_l^\circ}&=\norm{Y_l}^2-\norm{\vb_l}^2.
+\end{align*}
+Here $Y_l,Z_l$ have orthogonal ranges. Twice the first pairing minus
+the second, summed in $l$, is therefore
+\[
+  \norm{Y}^2+\norm{\vb-\va}^2+\norm{\vb-\va-\vt}^2
+  -\norm{2\va-\vb+\vt}^2.
+\]
+The two positive difference squares total at most
+$4du^2+4uz+(2/d)z^2$.
+
+\subsection{The estimate at one threshold}
+Set
+\[
+  \mathcal{R}_\theta=\mathcal{S}+(k/2-5h/16)L+h\norm{2\va-\vb+\vt}^2
+  \ge 0
+\]
+by \eqref{range}. Combining the last expansion with \eqref{quad},
+\eqref{loc} and \eqref{transfer}, and using $dk+h+4\gamma=s$ and
+$\norm{Y}^2-v'=-\norm{Z}^2$, gives
+\begin{equation}\label{fixed}
+\begin{split}
+  &r+4\gamma v-s+\mathcal{R}_\theta\le 4\gamma(v-v')\\
+  &\qquad{}+h\big[(4d+29/5)u^2+(49/5)uz+(6+2/d)z^2-\norm{Z}^2\big].
+\end{split}
+\end{equation}
+Using $(45u-49z)^2/450\ge 0$, the bracket is at most
+\begin{equation}\label{charge}
+  A_d u^2+B_d z^2-\norm{Z}^2,\qquad
+  A_d=4d+103/10,\quad B_d=6+2/d+2401/450.
+\end{equation}
+
+\section{Averaging one threshold}
+
+Return to an eigenbasis of $E$. Sample an ordered pair of indices with
+probability $|X_{ij}|^2$ and sort its eigenvalues as $a\le b$. Write
+$\EE$ for this law. Symmetry of $X$ permits averaging the two
+orientations before sorting. By \eqref{three},
+$v=\tfrac12\EE(a+b)$ and $m_0=\EE(a+b-2ab)$. Choose a single $\theta$
+with distribution function $\rho(x)=3x^2-2x^3$ on $[0,1]$ (so
+$\theta\in(0,1)$ almost surely and hits no eigenvalue). Both
+indices are high with probability $\rho(a)$; they lie on different
+sides with probability $\rho(b)-\rho(a)$, and $Z$ counts just one
+orientation. Hence \eqref{polar} and $v'=\norm{PX}^2$ give
+\begin{equation}\label{mean}
+\begin{aligned}
+  \EE_\theta u^2&=d\,\EE[\rho(a)(2-\sqrt{a}-\sqrt{b})],\\
+  \EE_\theta\norm{Z}^2&=\tfrac12\EE[\rho(b)-\rho(a)],\\
+  \EE_\theta(v-v')&=\tfrac12\EE[a+b-\rho(a)-\rho(b)].
+\end{aligned}
+\end{equation}
+
+Average \eqref{fixed} using \eqref{charge}, then divide by
+$d^2c_d/4$. Since $z^2=d\norm{Z}^2$, the coefficients of the three
+integrands in \eqref{mean}, in order, satisfy
+\begin{equation}\label{prices}
+  \frac{4hA_d}{dc_d}\le 22.55,\qquad
+  \frac{2h(dB_d-1)}{d^2c_d}\le 7.30,\qquad
+  0<\frac{8\gamma}{d^2c_d}\le 1.91.
+\end{equation}
+All finite decimals used in inequalities are exact rationals. The
+first two bounds use \eqref{range}, $A_d/(dc_d)=183/20$, $dc_d\ge 2$,
+and $B_d-1/d=6+1/d+2401/450$. For the last bound, the cubic in
+Theorem~\ref{main} is negative at $5.197$, so $s>5.197$ for $d=2$;
+for $d\ge 3$ use $s>2d+1$ and $dc_d\ge 446/183$.
+
+\begin{lemma}\label{triangle}
+For $0\le a\le b\le 1$, $0\le c\le 1.91$, $A=22.55$, and $B=7.30$,
+\begin{equation}\label{tri}
+\begin{split}
+  A\rho(a)(2-\sqrt{a}-\sqrt{b})+B[\rho(b)-\rho(a)]\\
+  {}+c[a+b-\rho(a)-\rho(b)]\le 16(a+b-2ab).
+\end{split}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First, for $0\le x\le 1$, we claim
+$F_c(x)=16x(1-x)-A\rho(x)(1-\sqrt{x})-c[x-\rho(x)]\ge 2x(1-x)$.
+The endpoints are immediate. In the interior divide by $x(1-x)$ and
+multiply by $1+\sqrt{x}$; it suffices to show
+$(14-c(1-2x))(1+\sqrt{x})-22.55x(3-2x)\ge 0$.
+For $x\le 1/2$, take $c=1.91$ and use $\sqrt{x}\ge 1.4x$ to obtain the
+lower bound $12.09-46.904x+50.448x^2>0$.
+For $x\ge 1/2$, take $c=0$ and write $t=\sqrt{x}-0.8\ge -0.1$:
+\[
+  0.37696-1.8752t+105.534t^2+144.32t^3+45.1t^4
+  \ge 0.37696-1.8752t+91.102t^2>0.
+\]
+Both lower quadratics have negative discriminant.
+
+Put $\delta=b-a$, $y=1-b$, $S'=a(1-a)+b(1-b)$. The right side of
+\eqref{tri} minus the left is exactly
+$F_c(a)+F_c(b)+16\delta^2-[B-A(1-\sqrt{b})][\rho(b)-\rho(a)]$.
+For $y\ge 0.55$, $\sqrt{b}<0.671$, so the first bracket is nonpositive
+and the second is nonnegative. For $0\le y\le 0.55$, the first bracket
+is at most $L'=7.3-11y>0$ since $1-\sqrt{b}\ge y/2$. Using
+$\rho(b)-\rho(a)=\delta(3S'+\delta^2)$,
+$S'=2y(1-y)+(1-2y)\delta-\delta^2$, and
+$\delta^3\ge 0.6\delta^2-0.09\delta$ (from $\delta(\delta-0.3)^2\ge 0$),
+the difference is at least
+\[
+  4y(1-y)+[2-4y-6L'y(1-y)-0.18L']\delta+[14-1.8L'+6L'y]\delta^2.
+\]
+The quadratic coefficient exceeds $64y(1-y)$ by
+$0.86-0.4y-2y^2\ge 0.035$, so the constant and quadratic terms give at
+least $32y(1-y)\delta$ by $4(1-4\delta)^2\ge 0$. Adding the linear
+term leaves at least $\delta(0.686-13.82y+77.8y^2-66y^3)$. Setting
+$t=y-0.1\le 0.45$, the parenthesis equals
+$0.016-0.24t+58t^2-66t^3\ge 0.016-0.24t+28.3t^2>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Lemma~\ref{triangle} with $c=8\gamma/(d^2c_d)$ and integrate.
+Undoing the scaling gives
+$r+4\gamma v-s+\EE_\theta\mathcal{R}_\theta\le 4d^2c_d m_0$.
+Multiplying by $n$ and substituting \eqref{normal} and
+\eqref{endpoint} gives the stronger form for $n>0$,
+\begin{equation}\label{strong}
+  \boxed{2d^2N(W-w_d)+\De+n\EE_\theta\mathcal{R}_\theta
+         \le 2d^2Nc_d m.}
+\end{equation}
+Both remainders are nonnegative. The endpoint-only case was settled
+before \eqref{normal}.
+\end{proof}
+
+\section{Comparison with the fixed half cut}\label{compare}
+
+\paragraph{Earlier unrounded coefficients.}
+Abdul-Hadi's stated bound is $W-w_d\le 7m/4$. Taking the cut $1/2$,
+let $m_1$ be the contribution to $m_0$ with both eigenvalues high and
+$m_2=m_0-m_1$. From \cite[lines 265--273, 368--372, 463--477]{AH},
+\[
+  r+4\gamma v-s\le h[(8+4d)u^2+12uz+(6+2/d)z^2]+4\gamma m_2,
+  \quad u^2\le(20/17)dm_1,\quad z^2\le dm_2.
+\]
+Using $12uz\le 3u^2+12z^2$ and dividing by $4d^2$ yields
+\[
+  W-w_d\le C_d m,\qquad C_d=\max\!\left\{
+  \frac{5h(11+4d)}{17d},\ \frac{h(18+2/d)}{4d}+\frac{\gamma}{d^2}
+  \right\}\le\frac{380}{221}<\frac{7}{4}.
+\]
+Even the first entry exceeds $5(11+4d)/(34d)>c_d$ for every $d\ge 2$.
+
+\paragraph{Scalar test of \texttt{finalBound}.}
+Consider the hypotheses of \texttt{finalBound} in
+\cite[lines 220--232]{lean} (variables $a,b,p,q,T,V,L\in\R$). At
+$d=2$, put $\delta=1/1000$, $a=\delta$, $b=z=L=0$,
+$u=\sqrt{40\delta/17}$, $q=9/10$, $p=q-\delta$, $V=T=q+16u^2$, and
+$r=s-4\gamma q+16hu^2$. All hypotheses hold with equality, yet $s>5$
+implies $h>3/5$ and $\gamma<1$, so
+$r+4\gamma p-s=(640h/17-4\gamma)\delta>16\delta=4d^2c_2(a+b)$
+(numerical excess $0.019347>0.016$). Hence $c_2=1$ cannot follow from
+those scalar inequalities alone.
+
+\section{Exact rational obstruction without \texorpdfstring{$\De$}{D\_end}}\label{sec:ce}
+
+Equation~\eqref{strong} suggests a natural question: can the
+single-failure coefficient $c_2$ be driven to~$0$ by dropping
+$\De\ge 0$ in \eqref{endpoint} and proving $r+4\gamma(s_2)v\le s_2$
+directly on the real symmetric single-gate model of
+Subsection~\ref{subsec:real}? The next theorem refutes that entire
+strategy using a small exact rational witness verified with zero
+floating-point arithmetic.
+
+\begin{theorem}[Certified single-gate counterexample without $\De$]
+\label{thm:ce}
+Take $d=2$, residual dimension $d_{\mathrm{res}}=4$,
+$d_{\mathrm{priv}}=2$, and
+$S=S_0(I_4\otimes\operatorname{diag}(-1,1))$ on
+$\R^2\otimes\R^2\otimes\R^2\cong\R^8$ (i.e., $n_{\mathrm{neg}}=1$ sign
+flip on the first private basis state; the JSON key \texttt{m} in
+\texttt{r4gv\_ce\_data.json} denotes $d_{\mathrm{res}}$). Define the skew-symmetric
+integer matrix $G_{\mathrm{int}}\in\Z^{8\times 8}$ and symmetric
+integer matrix $X_{\mathrm{int}}\in\Z^{4\times 4}$ in
+Table~\ref{tab:ce-data}, and put $G=G_{\mathrm{int}}/500$,
+$X=X_{\mathrm{int}}/1000$, and $A=(I_8-G)^{-1}(I_8+G)$. Then:
+\begin{enumerate}
+  \item[(i)] Over $\Q$, $A$ is exact orthogonal ($AA^\T=I_8$),
+  $R=A^\T SA$ is exact symmetric orthogonal ($R=R^\T$, $R^2=I_8$), and
+  $\norm{X}_F^2=99{,}949/100{,}000>0$.
+  \item[(ii)] With $K=\tfrac12\tr_1 A$ and $(r,v,m_0)$ evaluated by
+  \eqref{three} after normalizing by $\norm{X}_F^2$, one has (to $12$
+  decimal places)
+  \[
+    r = 1.748856251524,\qquad
+    v = 0.905667528304,\qquad
+    m_0 = 0.170867815217.
+  \]
+  \item[(iii)] Evaluating $p_s(t)=t^3-2t^2-17t+2$ at
+  $s_{\mathrm{lo}}=5197042/10^6$ and $s_{\mathrm{hi}}=5197043/10^6$
+  gives $p_s(s_{\mathrm{lo}})<0<p_s(s_{\mathrm{hi}})$, so
+  $s_2\in(s_{\mathrm{lo}},s_{\mathrm{hi}})$ and
+  $g_{\mathrm{lo}}:=4/(s_{\mathrm{hi}}-1)<\gamma(s_2)$. Exact rational
+  arithmetic certifies
+  \[
+    r+4g_{\mathrm{lo}}v = 5.201449053851\ldots > s_{\mathrm{hi}} > s_2,
+    \qquad
+    r+4g_{\mathrm{lo}}v - s_{\mathrm{hi}} > \frac{44}{10{,}000},
+  \]
+  and therefore~\eqref{eq:ce-bound} holds:
+  \begin{equation}\label{eq:ce-bound}
+    c_2^{(\mathrm{single\text{-}gate,\ no\ }\De)}
+    := \sup_{\substack{A\in O(8),\,X\in\mathrm{Sym}(4)\setminus\{0\}\\S\text{ fixed}}}
+       \frac{r+4\gamma(s_2)v-s_2}{16 m_0}
+    > \frac{161}{100{,}000} = 0.00161
+  \end{equation}
+  (exact rational witness quotient $0.001611645618\ldots$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabular}{@{}c@{\hspace{10mm}}c@{}}
+$G_{\mathrm{int}}$ (denominator $500$, skew-symmetric) &
+$X_{\mathrm{int}}$ (denominator $1000$, symmetric) \\[4pt]
+$\begin{pmatrix}
+  0 & -62 & 17 & -14 & -4 & -10 & 1 & -93 \\
+ 62 &   0 &  7 & -57 & -4 &  -1 & 93 &  1 \\
+-17 &  -7 &  0 &  36 &  0 &   0 &  1 & -3 \\
+ 14 &  57 &-36 &   0 &  1 &   1 &-10 &  4 \\
+  4 &   4 &  0 &  -1 &  0 &  31 & 23 &-21 \\
+ 10 &   1 &  0 &  -1 &-31 &   0 & 13 &-52 \\
+ -1 & -93 & -1 &  10 &-23 & -13 &  0 &-57 \\
+ 93 &  -1 &  3 &  -4 & 21 &  52 & 57 &  0
+\end{pmatrix}$ &
+$\begin{pmatrix}
+-362 & 340 &   38 & -43 \\
+ 340 & 344 &  122 & -34 \\
+  38 & 122 & -362 & 320 \\
+ -43 & -34 &  320 & 380
+\end{pmatrix}$
+\end{tabular}
+\caption{Exact integer data defining the Cayley-rational single-gate
+counterexample of Theorem~\ref{thm:ce} (\texttt{r4gv\_ce\_data.json}).}
+\label{tab:ce-data}
+\end{table}
+
+\begin{proof}
+Every claim is verified over $\Q$ via Python's exact
+\texttt{fractions.Fraction} in the standalone script
+\texttt{verify\_r4gv\_ce.py}. Because $G$ is skew-symmetric, $I_8-G$ is
+invertible over $\Q$ and the Cayley transform $A=(I_8-G)^{-1}(I_8+G)$
+is exact orthogonal (verified entrywise by Gaussian elimination over
+$\Q$). Applying the signed permutation $S$ verifies $R=R^\T$ and
+$R^2=I_8$ entrywise. Computing $r,v,m_0$ via \eqref{three} produces
+exact rationals whose numerators and denominators have $93$, $49$, and
+$91/92$ decimal digits, respectively. Checking
+$p_s(s_{\mathrm{lo}})=-2.159\times 10^{-5}<0<2.165\times 10^{-5}=p_s(s_{\mathrm{hi}})$
+and noting that $g_{\mathrm{lo}}<4/(s_2-1)=\gamma(s_2)$ and
+$v>0,m_0>0$ yields $r+4\gamma(s_2)v-s_2 > r+4g_{\mathrm{lo}}v-s_{\mathrm{hi}}
+= 0.004406053851\ldots > 44/10{,}000$, and dividing by $16m_0$ gives
+$0.001611645618\ldots > 161/100{,}000$.
+\end{proof}
+
+\paragraph{What happens when $\De$ is restored.}
+Let $U_i$ ($i=0,1$) be the two $8\times 4$ blocks of $A$, and put
+$B_j=SU_j$ ($j=0,1$). Note that $S=S_0(I_4\otimes\operatorname{diag}(-1,1))$
+embeds into Subsection~\ref{subsec:real}'s four-label construction
+(taking $C_j=B_j=SU_j$, $D_i=U_i$, and $X_p=X_q=X$ yields
+$Q'_{ij}=(P'_{ij})^\T$ identically, and $\operatorname{diag}(-1,1)$ is
+trace-zero like the involution $J$). Here $P_{\mathrm{std}}(0,0)$ and
+$P_{\mathrm{std}}(1,1)$ denote the standard double-Bell projections at
+the two endpoints, while $P_{\mathrm{mix},01}$ and $P_{\mathrm{mix},10}$
+project the referee qubits onto Alice's/Bob's first physical qubit
+(for $01$: Alice's first and Bob's first; for $10$: Bob's first and
+Alice's first), so composing with the output-swapping unitaries
+$S_0 A^\T S$ gives the valid $8$-qubit cloning game strategy
+$P_a=P_{\mathrm{std}}(0,0)$, $P_b=P_{\mathrm{std}}(1,1)$,
+$P_p=(A\otimes SA)P_{\mathrm{mix},01}(A^\T\otimes A^\T S)$, and
+$P_q=(SA\otimes A)P_{\mathrm{mix},10}(A^\T S\otimes A^\T)$ on
+$\R^4\otimes\R^8\otimes\R^8\cong\R^{256}$. Direct evaluation in
+\texttt{verify\_256\_ce.py} confirms:
+\begin{itemize}
+  \item $\norm{P_p h_p-h_p}=1.566\times 10^{-16}$ and
+  $\norm{P_q h_q-h_q}=1.791\times 10^{-16}$, matching the exact
+  $r,v$ of Theorem~\ref{thm:ce};
+  \item for the optimal endpoint pair $y=dL_0^{-1}F$, the exact
+  balance \eqref{endpoint} holds to $9.733\times 10^{-15}$, giving
+  $W_{\mathrm{col}}=0.573071948203<w_2$, because the endpoint mismatch
+  terms
+  \begin{align*}
+    \tfrac{\gamma(s_2)}{2n}\big(\norm{F_{ap}-F_{aq}}^2+\norm{F_{bp}-F_{bq}}^2\big)
+    &= 0.054877218084,\\
+    \tfrac{\gamma(s_2)}{2(s_2+1)n}\norm{F_a-F_b}^2
+    &= 4.970868\times 10^{-7}
+  \end{align*}
+  overwhelm the excess $r+4\gamma(s_2)v-s_2=+0.004406966458$;
+  \item shifted $4$-dimensional subspace iteration on the full
+  $256\times 256$ symmetric game operator $M=(P_a+P_b+P_p+P_q)/4$
+  yields top eigenvalue $W\approx 0.574010754192<w_2$ (residual
+  $4.813\times 10^{-12}$, gap $W-w_2\approx -8.044\times 10^{-4}$, at
+  $m\approx 0.093659$).
+\end{itemize}
+
+\begin{remark}[Unrounded seed and $n_{\mathrm{neg}}=0$ contrast]
+The exact rational pair in Table~\ref{tab:ce-data} was obtained by
+Cayley rounding from a floating-point gradient-search seed
+(\texttt{BEST\_HIT\_CONT.txt}), whose unrounded $256\times 256$ top
+eigenvalue is $W=0.574021118516$ (residual $5.085\times 10^{-12}$,
+also strictly below $w_2$). We report the rational witness's own
+eigenvalue $0.574010754192$ in Theorem~\ref{thm:ce}'s discussion.
+In the source project, continuous searches with $n_{\mathrm{neg}}=0$
+($S=S_0\otimes I$, where the private factor is not trace-zero) across
+$d_{\mathrm{res}}\in\{4,6,8,10,12,16\}$ ($1{,}024$ restarts
+each) all converged to $s_2$ without exceeding it, suggesting that
+investigating whether $r+4\gamma v\le s_2$ holds specifically under
+$n_{\mathrm{neg}}=0$ (or controlling the $\norm{F_{ip}-F_{iq}}^2$
+term inside $\De$) is necessary for any single-gate upper bound.
+\end{remark}
+
+\section{Limitations, non-claims, and structural floor}
+
+\begin{enumerate}
+  \item \textbf{Unrestricted game value remains open.}
+  Theorem~\ref{main} gives a linear bound in $m$ and does not settle
+  whether $\omega_2=w_2=\tau/16$. Indeed, normalizing two tuples to
+  $N=1$ and placing them on orthogonal private flags with block-diagonal
+  responses weighted by $\sqrt{\lambda}$ and $\sqrt{1-\lambda}$ mixes
+  $W$ and $m$ affinely; taking the second tuple to attain $w_d$ at
+  $m=0$ scales both $W-w_d$ and $m$ by~$\lambda$, so small positive
+  $m$ alone cannot rule out a positive excess by continuity.
+  \item \textbf{Structural floor of continuous spectral cuts.}
+  For any positive-definite kernel $g_{ij}=g(\log(\alpha/\beta))$
+  used inside the template of Sections~3--5 with $d=2$ and exact
+  $h_2=1-2/s_2\approx 0.615166$, let
+  $\mu:=\sup_{\alpha,\beta>0} g_{ij}/\sigma_{ij}$ (so $\mu\ge 1$ from
+  $\alpha=\beta$, where $g=\sigma=1$) and let $t$ denote the constant
+  replacing $5$ in the determinant bound of Lemma~\ref{local}
+  (eq.~\eqref{det}). For the family $g(u)=\mathrm{sech}(u/q)^p$,
+  removing the relaxation $h\le 8/13$ at $g(u)=\mathrm{sech}(u/4)^8$
+  ($t=4.5$, $\rho(x)=3x^2-2x^3$) yields $c_2\approx 0.9178$ in a direct
+  grid check from the source project (not re-bundled as a separate
+  script). At $a=b\to 1^-$, the $4du^2+4\mu u^2$ term alone imposes
+  the boundary floor $h_2(8+4\mu)/16$, which equals $\approx 0.5295$
+  for $\mathrm{sech}(u/4)^8$ (where
+  $\mu=\sup_{q_0\ge 0}(1+8q_0+8q_0^2)/(1+q_0)^4\approx 1.442719$,
+  attained at $q_0=(\sqrt{5}-1)/4$) and $\approx 0.4614$ even for the
+  best conceivable $\mu\ge 1$. Thus this cut-averaging template cannot
+  drive $c_2$ to~$0$.
+  \item \textbf{Lean-vs-hand verification boundary.}
+  Only nine local real-scalar lemmas are formalized in Lean~4.33.1
+  (\texttt{Average.lean}); there is no end-to-end Lean proof of
+  Theorem~\ref{main} or Theorem~\ref{thm:ce}. The polynomial
+  identities in Lemma~\ref{local} and Lemma~\ref{triangle} are
+  supplementary checks in \texttt{Triangle.ts}, not Lean proofs.
+\end{enumerate}
+
+\section*{Checks and AI disclosure}
+
+\textbf{Verification summary.}
+\sloppy
+\begin{itemize}
+  \item \emph{Lean~4.33.1 replay}: \texttt{Average.lean} compiles
+  with \texttt{-DautoImplicit=false -DwarningAsError=true} and checks
+  nine real-scalar lemmas (\texttt{short}, \texttt{splitdet},
+  \texttt{local\_cost}, \texttt{linpart}, \texttt{charge},
+  \texttt{first}, \texttt{second}, \texttt{gamma}, \texttt{curve}),
+  relying solely on \texttt{[propext, Classical.choice, Quot.sound]}
+  (\texttt{Average.lean.replay.log}).
+  \item \emph{Exact integer polynomial check}: \texttt{Triangle.ts}
+  (Node) confirms the two polynomials in Lemma~\ref{local} and all
+  $14$ barycentric-subdivision triangles ($7$ per endpoint
+  $c\in\{0,191/100\}$) of Lemma~\ref{triangle}
+  (\texttt{\{cnt:14, fail:0\}}).
+  \item \emph{Independent zero-float scripts}:
+  \texttt{audit\_main\_tex.py} checks Theorem~\ref{main} ($0$ errors);
+  \texttt{verify\_r4gv\_ce.py} certifies Theorem~\ref{thm:ce} using
+  Python \texttt{fractions.Fraction} only;
+  \texttt{verify\_tamper\_r4gv.py} confirms rejection of five tamper
+  tests (flipped $G$ sign, broken $X$ symmetry, zero $X$, zero $G$,
+  $n_{\mathrm{neg}}=0$); and \texttt{verify\_256\_ce.py} checks the
+  $256\times 256$ game operator and \eqref{endpoint}.
+\end{itemize}
+\fussy
+
+\textbf{AI disclosure.}
+Liuning Peng selected the problem, organized the investigation, and
+holds full responsibility for the manuscript. AI assistants (OpenAI
+Codex and Google Antigravity/Gemini) participated in derivations,
+auditing, script generation, and LaTeX drafting. No AI system is
+listed as an author.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AH}
+N.~Abdul-Hadi,
+\emph{A linear bound for single Bell failures in two-copy cloning},
+December 2026.
+\href{https://github.com/nazeeh111/open-physics/blob/496beabcd456b5bd491144705eef641f25fee9f3/problems/two-copy-cloning/paper/failures.tex}{Manuscript source, \texttt{failures.tex}},
+commit \texttt{496beabcd456b5bd491144705eef641f25fee9f3}.
+
+\bibitem{lean}
+N.~Abdul-Hadi,
+\emph{Cloning/Localization.lean},
+\href{https://github.com/nazeeh111/open-physics/blob/496beabcd456b5bd491144705eef641f25fee9f3/problems/two-copy-cloning/lean/Cloning/Localization.lean#L220-L232}{\texttt{finalBound}, lines 220--232},
+same commit as~\cite{AH}.
+
+\bibitem{AHexp}
+N.~Abdul-Hadi,
+\emph{open-physics: two-copy cloning certificates (\texttt{extended/}
+and \texttt{expanded/}, and prior $173$-word certificate)},
+\href{https://github.com/nazeeh111/open-physics/tree/37baf935}{GitHub repository \texttt{nazeeh111/open-physics}},
+commit prefix \texttt{37baf935} (21 December 2026).
+
+\bibitem{AHprior}
+N.~Abdul-Hadi,
+\emph{open-physics: \texttt{PRIOR.md}},
+\href{https://github.com/nazeeh111/open-physics/blob/37baf935/PRIOR.md}{same repository as~\cite{AHexp}}
+(citing and re-running \texttt{Triangle.ts} from~\cite{v1gist}).
+
+\bibitem{game}
+L.~Colisson Palais, L.~Escol\`a-Farr\`as and F.~Speelman,
+\emph{A Quantum Cloning Game with Applications to Quantum Position
+Verification}, TQC 2025, LIPIcs \textbf{350} (2025), 2:1--2:17.
+\href{https://doi.org/10.4230/LIPIcs.TQC.2025.2}{doi:10.4230/LIPIcs.TQC.2025.2}.
+
+\bibitem{NF2026}
+E.~C.~Naig and S.~A.~Fenner,
+\emph{Parallel Repetition in the Two-Player Quantum Cloning Game},
+\href{https://arxiv.org/abs/2608.00930}{arXiv:2608.00930v1} (August 2026).
+
+\bibitem{power}
+L.~Peng,
+\emph{A three-quarter power estimate with the transfer remainder
+retained}, December 2026, equations~(3) and~(14).
+\href{https://gist.github.com/Magicalliuning/5a684f7734c7ba735bf648c7bcc5634c/2c41654d395b51a5da307f1cd5a14ad113cee49f}{Public note, revision \texttt{2c41654d}}.
+
+\bibitem{v1gist}
+L.~Peng,
+\emph{A unit coefficient for single Bell failures in two-copy quantum
+cloning} (v1), December 2026.
+\href{https://gist.github.com/Magicalliuning/b2160c09edb9c4d16c761066b38007fa}{Public Gist \texttt{b2160c09}, revision \texttt{92d88c2d}}.
+\end{thebibliography}
+
+\appendix
+\section{Artifact concordance}
+Table~\ref{tab:concordance02} maps each theorem, lemma, and check in
+this v2 manuscript to the corresponding bundled artifact.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{5.0cm}p{5.4cm}l@{}}
+\toprule
+Manuscript item & Bundled artifact & Verification tier \\
+\midrule
+Theorem~\ref{main} (eqs.~\eqref{root}--\eqref{range}, \eqref{prices}, \eqref{charge}) & \texttt{scripts/audit\_main\_tex.py} & Exact $\Q$ / numerical \\
+Lemma~\ref{local} (scalar step) & \texttt{scripts/Average.lean} (3 lemmas) & Lean 4.33.1 kernel \\
+Lemma~\ref{local} (polynomials) & \texttt{scripts/Triangle.ts} & Exact \texttt{BigInt} \\
+Secs.~4--5 (6 scalar steps) & \texttt{scripts/Average.lean} (6 lemmas) & Lean 4.33.1 kernel \\
+Lemma~\ref{triangle} ($c=0,191/100$) & \texttt{scripts/Triangle.ts} (14 triangles) & Exact \texttt{BigInt} \\
+Theorem~\ref{thm:ce}, Table~\ref{tab:ce-data} & \texttt{verify\_r4gv\_ce.py} + \texttt{r4gv\_ce\_data.json} & Exact $\Q$ (zero float) \\
+5 tamper negative tests & \texttt{scripts/verify\_tamper\_r4gv.py} & All 5 rejected \\
+$256\times 256$ restoration of $\De$ & \texttt{scripts/verify\_256\_ce.py} & FP64 (res $4.8\times 10^{-12}$) \\
+\bottomrule
+\end{tabular}
+\caption{Concordance between manuscript claims and bundled scripts.
+Checksums are recorded in \texttt{SHA256SUMS}.}
+\label{tab:concordance02}
+\end{table}
+
+\end{document}
