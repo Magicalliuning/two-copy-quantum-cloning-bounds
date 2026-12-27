@@ -21,3 +21,14 @@ AI assistants contributed to script implementation, Lean verification, and manus
 ## License
 
 MIT License — see `LICENSE`.
+
+## 2026-12-27 Progress Update (`structural_progress_20261227/`)
+
+The general inequality $f = r + 4\gamma v \le s_2$ remains **OPEN** (no `n_neg = 0` counterexample found). Verified partial theorems added:
+- **Projection transmission theorem:** for any finite-dimensional real or complex gate with $K^* K$ a projection, $f + 0.17805 m_0 \le s_2$ (equality iff $m_0 = 0$ direct sums of 3D blocks with singular-value ratio $1 : 1 : 2/s_2$).
+- **General upper bound for gates without private sign flips** in the stated setting is $f \le 5.2140491$.
+- **Sparse permutation-update bug fix:** resolved transpose error (504/550 failures $\to$ 0 failures).
+
+See the [structural report](structural_progress_20261227/docs/RESULT.md) and [equality analysis](structural_progress_20261227/docs/DENSE_EQUALITY.md). The snapshot contains the source and reports. Some referenced run logs and numerical tables belong to the full offline package.
+
+Check the files distributed in this update with `(cd structural_progress_20261227 && shasum -a 256 -c SHA256SUMS.txt)`.
